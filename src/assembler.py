@@ -1,7 +1,8 @@
 import argparse
-from pathlib import Path
 import re
-from bytes import encode_load
+from pathlib import Path
+
+from bytes import LOAD_CONSTANT, READ_MEMORY, SIGN, WRITE_MEMORY, encode_load
 
 
 CELL = r"mem\s*\[\s*([0-9]+)\s*\]"
@@ -14,24 +15,24 @@ def parse_line(line):
     match = re.fullmatch(rf"{CELL}{ASSIGN}([+-]?[0-9]+)", line)
     if match:
         address, constant = map(int, match.groups())
-        return (6, address, constant)
+        return (LOAD_CONSTANT, address, constant)
 
     match = re.fullmatch(
         rf"{CELL}{ASSIGN}mem\s*\[\s*{CELL}\s*\+\s*([0-9]+)\s*\]", line
     )
     if match:
         destination, pointer, offset = map(int, match.groups())
-        return (30, pointer, destination, offset)
+        return (READ_MEMORY, pointer, destination, offset)
 
     match = re.fullmatch(rf"{INDIRECT}{ASSIGN}{CELL}", line)
     if match:
         pointer, source = map(int, match.groups())
-        return (5, source, pointer)
+        return (WRITE_MEMORY, source, pointer)
 
     match = re.fullmatch(rf"{INDIRECT}{ASSIGN}sgn\s*\(\s*{CELL}\s*\)", line)
     if match:
         pointer, source = map(int, match.groups())
-        return (15, pointer, source)
+        return (SIGN, pointer, source)
 
     raise ValueError(f"неизвестная команда: {line}")
 
@@ -56,7 +57,9 @@ def main():
     parser = argparse.ArgumentParser(description="Ассемблер УВМ, вариант 25")
     parser.add_argument("source", help="путь к тексту программы")
     parser.add_argument("output", help="путь к выходному двоичному файлу")
-    parser.add_argument("--test", action="store_true", help="режим тестирования")
+    parser.add_argument(
+        "--test", action="store_true", help="режим тестирования"
+    )
     args = parser.parse_args()
 
     try:
