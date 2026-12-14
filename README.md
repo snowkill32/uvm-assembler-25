@@ -115,3 +115,21 @@ python src/interpreter.py sgn.bin sgn.xml 600:602
   <cell address="602">1</cell>
 </memory>
 ```
+
+## Проверка этапа 5
+
+Три программы применяют `sgn` к каждому из пяти элементов исходного вектора.
+Исходные значения хранятся в ячейках 512–516, результаты — в ячейках 600–604.
+
+```powershell
+foreach ($i in 1..3) {
+    python src/assembler.py "tests/sgn_vector_$i.asm" "sgn_vector_$i.bin"
+    python src/interpreter.py "sgn_vector_$i.bin" "sgn_vector_$i.xml" 600:604
+}
+```
+
+| Программа | Исходный вектор | Значения в XML, адреса 600–604 |
+| --- | --- | --- |
+| `sgn_vector_1.asm` | `[-8, 0, 19, -3, 7]` | `[-1, 0, 1, -1, 1]` |
+| `sgn_vector_2.asm` | `[0, -65536, 65535, 0, -1]` | `[0, -1, 1, 0, -1]` |
+| `sgn_vector_3.asm` | `[12, 4, 0, -27, -100]` | `[1, 1, 0, -1, -1]` |
