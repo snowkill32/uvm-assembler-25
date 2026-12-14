@@ -1,0 +1,12 @@
+mem[512] = -8
+mem[513] = 0
+mem[514] = 19
+
+mem[700] = 600
+mem[mem[700]] = sgn(mem[512])
+
+mem[700] = 601
+mem[mem[700]] = sgn(mem[513])
+
+mem[700] = 602
+mem[mem[700]] = sgn(mem[514])

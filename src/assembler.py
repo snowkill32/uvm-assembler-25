@@ -64,11 +64,11 @@ def main():
 
     try:
         instructions = parse_program(Path(args.source))
+        encoded = []
+        for instruction in instructions:
+            encoded.append(encode_load(*instruction))
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    encoded = []
-    for instruction in instructions:
-        encoded.append(encode_load(*instruction))
     program_bytes = b"".join(encoded)
     output_path = Path(args.output)
     output_path.write_bytes(program_bytes)

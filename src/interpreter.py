@@ -4,12 +4,21 @@ from tempfile import NamedTemporaryFile
 
 from bytes import (
     INSTRUCTION_SIZES, LOAD_CONSTANT, READ_MEMORY, SIGN, WRITE_MEMORY,
+    decode_constant,
 )
 
 MIN_ADDRESS = 0
 MAX_ADDRESS = (1 << 24) - 1
-CONSTANT_MASK = (1 << 17) - 1
 OFFSET_MASK = (1 << 15) - 1
+
+
+def sign(value):
+    """Возвращает знак числа."""
+    if value < 0:
+        return -1
+    if value > 0:
+        return 1
+    return 0
 
 
 def parse_address_range(text):
@@ -77,7 +86,7 @@ while offset < len(data):
     field_c = cmd >> 29 & 0b111111111111111111111111
     if opcode == LOAD_CONSTANT:
         field_b = cmd >> 5 & 0b111111111111111111111111
-        field_c = cmd >> 29 & CONSTANT_MASK
+        field_c = decode_constant(cmd >> 29)
         fields = (opcode, field_b, field_c)
         memory[field_b] = field_c
     elif opcode == WRITE_MEMORY:
@@ -90,6 +99,9 @@ while offset < len(data):
     elif opcode == SIGN:
         field_b = cmd >> 5 & 0b111111111111111111111111
         fields = (opcode, field_b, field_c)
+        destination_address = memory.get(field_b, 0)
+        value = memory.get(field_c, 0)
+        memory[destination_address] = sign(value)
     elif opcode == READ_MEMORY:
         field_b = cmd >> 5 & 0b111111111111111111111111
         field_c = cmd >> 29 & 0b111111111111111111111111

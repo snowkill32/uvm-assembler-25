@@ -18,6 +18,7 @@
 
 `sgn` возвращает `-1` для отрицательного числа, `0` для нуля и `1`
 для положительного числа.
+Константы от `-65536` до `65535` кодируются 17 битами в дополнительном коде.
 
 ## Запуск
 
@@ -94,4 +95,23 @@ python src/interpreter.py copy.bin copy.xml 600:602
 </memory>
 ```
 
-Команда `sgn` выполняется на этапе 4.
+## Проверка этапа 4
+
+Программа `tests/sgn.asm` вычисляет знаки чисел `-8`, `0` и `19`. Она
+помещает адрес каждой ячейки результата в `mem[700]` и выполняет `sgn`.
+
+```powershell
+python src/assembler.py tests/sgn.asm sgn.bin
+python src/interpreter.py sgn.bin sgn.xml 600:602
+```
+
+В `sgn.xml` находятся результаты.
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<memory>
+  <cell address="600">-1</cell>
+  <cell address="601">0</cell>
+  <cell address="602">1</cell>
+</memory>
+```
